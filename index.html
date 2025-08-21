@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>TASKMINT — Earn TT by Tasks & Surveys</title>
+  <meta name="description" content="TaskMint — earn TT by completing surveys, installing apps & tasks. Withdraw at $5 (700 TT)." />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg1:#0f2546; --bg2:#0b3a6f; --accent:#22c55e; --card:#ffffff; --muted:#6b7a99;
+      --glass: rgba(255,255,255,0.06);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(180deg,#eef6ff,#f7fbff);color:#0e1b2b}
+    /* Top header */
+    header.appbar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:linear-gradient(90deg,var(--bg1),var(--bg2));color:white;position:sticky;top:0;z-index:60;box-shadow:0 6px 18px rgba(11,26,48,.12)}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,#34d399,#16a34a);display:grid;place-items:center;color:#052e16;font-weight:800;font-size:18px}
+    .brand h1{margin:0;font-size:18px;letter-spacing:.6px}
+    .top-right{display:flex;gap:10px;align-items:center}
+    .pill{background:rgba(255,255,255,.08);padding:8px 12px;border-radius:999px;font-weight:700;color:#e6f8ef}
+    /* Container */
+    .container{max-width:1100px;margin:20px auto;padding:0 16px 90px}
+    .hero{background:linear-gradient(180deg,#06203f,#0b3a6f);color:white;padding:28px;border-radius:14px;box-shadow:0 10px 30px rgba(11,26,48,.12)}
+    .hero h2{margin:0 0 6px;font-size:22px}
+    .hero p{margin:0;color:rgba(255,255,255,.88)}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:18px}
+    .card{background:var(--card);border-radius:12px;padding:14px;box-shadow:0 6px 18px rgba(11,26,48,.06);border:1px solid rgba(14,27,43,.03)}
+    .card h3{margin:0 0 8px;font-size:16px}
+    .muted{color:var(--muted);font-size:14px}
+    /* Task card */
+    .task{display:flex;gap:12px;align-items:center;padding:12px;border-radius:10px;background:linear-gradient(180deg,#ffffff,#fbfdff);border:1px solid #edf4ff}
+    .task img{width:56px;height:56px;border-radius:12px;flex:0 0 56px}
+    .task .info{flex:1}
+    .task .title{font-weight:700;margin-bottom:6px}
+    .task .desc{font-size:13px;color:var(--muted);margin-bottom:8px}
+    .task .right{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+    .reward{background:#eef9f0;color:#0b6636;padding:6px 10px;border-radius:8px;font-weight:700;border:1px solid rgba(34,197,94,.08)}
+    .claim{background:linear-gradient(90deg,#355cff,#1b4bd6);color:white;padding:8px 12px;border-radius:10px;border:none;cursor:pointer;font-weight:700}
+    .claim:active{transform:translateY(1px)}
+    /* History table */
+    table{width:100%;border-collapse:collapse;margin-top:12px}
+    th,td{padding:10px;border-bottom:1px solid #f1f6ff;text-align:left}
+    th{background:#fbfdff}
+    /* Withdraw form */
+    .form-row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+    input[type="email"], input[type="number"], select{padding:10px;border-radius:10px;border:1px solid #e6eefc;width:100%;max-width:360px}
+    .btn-primary{background:linear-gradient(90deg,#22c55e,#16a34a);color:white;padding:10px 14px;border-radius:10px;border:none;cursor:pointer;font-weight:700}
+    .btn-ghost{background:transparent;border:1px solid #dfe9ff;padding:8px 10px;border-radius:8px;cursor:pointer}
+    /* bottom nav */
+    nav.bottom{position:fixed;left:0;right:0;bottom:10px;display:flex;gap:10px;max-width:760px;margin:0 auto;padding:8px;background:rgba(255,255,255,0.96);border-radius:999px;box-shadow:0 8px 30px rgba(10,24,48,.12);justify-content:space-between;z-index:80}
+    .nav-btn{flex:1;text-align:center;padding:8px;border-radius:10px;cursor:pointer;color:#29406a;font-weight:700;font-size:13px}
+    .nav-btn.active{background:linear-gradient(90deg,#eaf7ef,#e6fbed);box-shadow:inset 0 -2px 0 rgba(0,0,0,.02);}
+    /* modal */
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:120}
+    .modal-card{background:white;border-radius:12px;padding:18px;max-width:840px;width:100%;box-shadow:0 20px 60px rgba(11,26,48,.24)}
+    .close-btn{position:absolute;right:18px;top:16px;border:none;background:transparent;font-size:20px;cursor:pointer}
+    /* small */
+    .muted-sm{color:var(--muted);font-size:13px}
+    @media (max-width:640px){ .grid{grid-template-columns:1fr} .hero h2{font-size:18px} nav.bottom{left:12px;right:12px} }
+  </style>
+</head>
+<body>
+  <header class="appbar">
+    <div class="brand">
+      <div class="logo">TT</div>
+      <div>
+        <h1 style="margin:0;font-size:16px">TASKMINT</h1>
+        <div style="font-size:12px;color:#dff8e8">Earn TT by completing tasks</div>
+      </div>
+    </div>
+    <div class="top-right">
+      <div class="pill" id="balancePill">0 TT</div>
+      <div style="font-size:13px;color:#dff8e8"> $0.00</div>
+    </div>
+  </header>
+
+  <main class="container" id="app">
+    <!-- HOME -->
+    <section id="page-home" class="page show">
+      <div class="hero">
+        <h2>Earn Rewards — Fast & Simple</h2>
+        <p>Install apps, complete surveys, watch short videos & earn <strong>TT</strong>. Minimum withdrawal: <strong>700 TT = $5</strong>.</p>
+      </div>
+
+      <h3 style="margin-top:18px">Top Tasks</h3>
+      <div class="grid" id="topTasks">
+        <!-- Task cards inserted by JS -->
+      </div>
+
+      <h3 style="margin-top:18px">Offer Wall</h3>
+      <div class="card">
+        <p class="muted">Open the offer wall to see more high-paying tasks and surveys.</p>
+        <button class="btn-ghost" id="openLockerBtn">Open Offer Wall</button>
+      </div>
+    </section>
+
+    <!-- SURVEYS -->
+    <section id="page-surveys" class="page" style="display:none">
+      <h2>Surveys</h2>
+      <p class="muted">Complete surveys from trusted providers. Make sure adblock is off and VPN is disabled for correct attribution.</p>
+
+      <div class="card">
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="task">
+            <img src="https://img.icons8.com/color/96/survey.png" alt="survey">
+            <div class="info">
+              <div class="task-title">Daily Opinion Survey</div>
+              <div class="desc muted">5–10 minutes • Verified providers</div>
+            </div>
+            <div class="right">
+              <div class="reward">+100 TT</div>
+              <button class="claim" data-claim="survey1">Start</button>
+            </div>
+          </div>
+
+          <div class="task">
+            <img src="https://img.icons8.com/color/96/survey.png" alt="survey">
+            <div class="info">
+              <div class="task-title">High-Payout Survey</div>
+              <div class="desc muted">15–20 minutes • Higher reward</div>
+            </div>
+            <div class="right">
+              <div class="reward">+250 TT</div>
+              <button class="claim" data-claim="survey2">Start</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WITHDRAW -->
+    <section id="page-withdraw" class="page" style="display:none">
+      <h2>Withdraw</h2>
+      <div class="card">
+        <p class="muted">Minimum payout: <strong>700 TT = $5</strong>. Withdrawals are reviewed manually – expect 24–72 hours processing.</p>
+        <p><strong>Your Balance:</strong> <span id="wBal">0</span> TT ( $<span id="wBalUSD">0.00</span>)</p>
+
+        <form id="withdrawForm" style="margin-top:12px">
+          <div class="form-row">
+            <label style="flex:1">
+              PayPal Email<br>
+              <input type="email" id="payEmail" placeholder="you@example.com" required>
+            </label>
+            <label>
+              Amount (TT)<br>
+              <input type="number" id="withdrawAmount" value="700" min="700" step="50">
+            </label>
+            <div>
+              <button type="submit" class="btn-primary">Request Withdraw</button>
+            </div>
+          </div>
+        </form>
+
+        <h4 style="margin-top:18px">Pending Withdrawals</h4>
+        <table id="pendingTbl">
+          <thead><tr><th>Date</th><th>Email</th><th>TT</th><th>USD</th><th>Status</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PROFILE -->
+    <section id="page-profile" class="page" style="display:none">
+      <h2>Profile & Referrals</h2>
+      <div class="card" style="margin-bottom:12px">
+        <p><strong>User ID:</strong> <span id="uid">-</span></p>
+        <p><strong>Balance:</strong> <span id="pBal">0</span> TT ( $<span id="pBalUSD">0.00</span>)</p>
+        <p class="muted-sm">Referral bonus: <strong>50 TT</strong> on referee's first completed task.</p>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:8px">
+          <input id="refInput" readonly style="flex:1;padding:8px;border-radius:8px;border:1px solid #e9f1ff;background:#fbfeff">
+          <button class="btn-ghost" id="copyRef">Copy Link</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Activity History</h3>
+        <table id="historyTbl"><thead><tr><th>Date</th><th>Event</th><th>TT</th></tr></thead><tbody></tbody></table>
+      </div>
+    </section>
+
+    <!-- ABOUT / LEGAL / SUPPORT condensed (accessible via top links or footer) -->
+    <section id="page-about" class="page" style="display:none">
+      <h2>About & Support</h2>
+      <div class="card">
+        <h3>About TASKMINT</h3>
+        <p>TaskMint connects you to trusted offer providers. We reward verified completions. We do not own the offers; completion & validation handled by partners.</p>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <h3>Privacy & Terms</h3>
+        <p class="muted-sm">We collect minimal data to run the service and validate completions. For privacy requests contact <a href="mailto:mydream6544@gmail.com">mydream6544@gmail.com</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Offer Locker Modal (CPA Grip paste location) -->
+  <div id="lockerModal" class="modal" style="display:none">
+    <div class="modal-card">
+      <button class="close-btn" id="closeLocker"></button>
+      <h3>Offer Wall</h3>
+      <p class="muted-sm">Complete any offer to receive TT. If nothing loads, disable adblock or VPN.</p>
+
+      <div id="lockerArea" style="margin-top:12px;">
+        <!-- PASTE CPA GRIP CODE HERE (Replace this entire placeholder block with the <script> code CPA Grip gives you) -->
+        <div style="padding:18px;border:1px dashed #d6e8ff;border-radius:10px;text-align:center">
+          <p><strong>CPA Grip Locker Placeholder</strong></p>
+          <p class="muted-sm">When you get the script from CPA Grip, paste it here. After a successful postback or JS callback, call <code>grantLockerBonus()</code> to credit TT.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom nav -->
+  <nav class="bottom" role="navigation" aria-label="Primary">
+    <div class="nav-btn active" data-tab="home">Home</div>
+    <div class="nav-btn" data-tab="surveys">Surveys</div>
+    <div class="nav-btn" data-tab="withdraw">Withdraw</div>
+    <div class="nav-btn" data-tab="profile">Profile</div>
+  </nav>
+
+  <script>
+    // CONFIG
+    const TT_PER_USD = 140; // 700 TT = $5 => 700/5 = 140 TT per $1
+    const WITHDRAW_MIN_TT = 700;
+    const REF_BONUS = 50;
+
+    // SAMPLE TASKS (id, title, desc, reward, logo)
+    const TASKS = [
+      {id:'app1', title:'Install: Empire Clash', desc:'Install & reach level 5', reward:150, logo:'https://img.icons8.com/color/96/google-play.png'},
+      {id:'app2', title:'Install: Coin Tycoon', desc:'Install & play 10 min', reward:120, logo:'https://img.icons8.com/color/96/google-play.png'},
+      {id:'survey1', title:'Quick Survey', desc:'Answer short questions (5–10 min)', reward:100, logo:'https://img.icons8.com/color/96/survey.png'},
+      {id:'game1', title:'Play Game: Reach level 3', desc:'Install & reach level 3', reward:200, logo:'https://img.icons8.com/color/96/controller.png'}
+    ];
+
+    // STORAGE
+    const DB_KEY = 'taskmint_v1';
+    function loadState(){ try{ const s = JSON.parse(localStorage.getItem(DB_KEY)||'null'); if(s) return s; }catch(e){} return {uid: 'tm_'+Math.random().toString(36).slice(2,9), balance:0, history:[], pending:[], refCredited:false, referredBy:null}; }
+    function saveState(){ localStorage.setItem(DB_KEY, JSON.stringify(state)); }
+    let state = loadState();
+
+    // UI refs
+    const balancePill = document.getElementById('balancePill');
+    const navBtns = document.querySelectorAll('.nav-btn');
+    const pages = {home:document.getElementById('page-home'), surveys:document.getElementById('page-surveys'), withdraw:document.getElementById('page-withdraw'), profile:document.getElementById('page-profile'), about:document.getElementById('page-about')};
+    const lockerModal = document.getElementById('lockerModal');
+    const lockerArea = document.getElementById('lockerArea');
+
+    // INIT
+    function fmtUSDFromTT(tt){ return (tt / TT_PER_USD).toFixed(2); }
+    function renderBalance(){
+      balancePill.textContent = state.balance + ' TT';
+      document.querySelectorAll('#wBal, #pBal').forEach(el=>{ if(el) el.textContent = state.balance; });
+      document.querySelectorAll('#wBalUSD, #pBalUSD').forEach(el=>{ if(el) el.textContent = fmtUSDFromTT(state.balance); });
+    }
+    function renderTasks(){
+      const top = document.getElementById('topTasks');
+      top.innerHTML = TASKS.map(t=>`
+        <div class="card task" data-id="${t.id}">
+          <img src="${t.logo}" alt="${t.title}">
+          <div class="info">
+            <div class="task-title">${t.title}</div>
+            <div class="desc muted">${t.desc}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+            <div class="reward">${t.reward} TT</div>
+            <button class="claim" data-claim="${t.id}">Claim</button>
+          </div>
+        </div>
+      `).join('');
+      document.querySelectorAll('.claim').forEach(btn=>{
+        btn.addEventListener('click',()=>{ const id = btn.dataset.claim; claimTask(id); });
+      });
+    }
+    function renderHistory(){
+      const tbody = document.querySelector('#historyTbl tbody');
+      tbody.innerHTML = (state.history||[]).map(h=>`<tr><td>${new Date(h.ts).toLocaleString()}</td><td>${h.text}</td><td>${h.tt>0?'+':''}${h.tt}</td></tr>`).join('');
+      const pt = document.querySelector('#pendingTbl tbody');
+      pt.innerHTML = (state.pending||[]).map(p=>`<tr><td>${new Date(p.ts).toLocaleString()}</td><td>${p.email}</td><td>${p.amount}</td><td>$${fmtUSDFromTT(p.amount)}</td><td>${p.status}</td></tr>`).join('');
+    }
+    function renderProfile(){
+      document.getElementById('uid').textContent = state.uid;
+      document.getElementById('refInput').value = location.origin + location.pathname + '?ref=' + state.uid;
+    }
+
+    // Claim action (for demo: immediate credit)
+    function claimTask(id){
+      const t = TASKS.find(x=>x.id===id);
+      if(!t) return alert('Task not found');
+      // In real production: validate server-side / require CPAGrip postback
+      state.balance += t.reward;
+      state.history = state.history || [];
+      state.history.unshift({ts:Date.now(), text:`Completed: ${t.title}`, tt:t.reward});
+      // If referred and first real credit, credit referrer (demo: store refCredited)
+      if(state.referredBy && !state.refCredited){
+        // For demo we do not have server to credit referrer; in production server must credit referee's account.
+        // Mark flag so we don't credit twice
+        state.refCredited = true;
+        // NOTE: In real setup, send request to server to credit the referrer
+      }
+      saveState(); renderAll();
+      alert(`Congrats! ${t.reward} TT added to your balance.`);
+    }
+
+    // Locker bonus (call from postback or manual)
+    function grantLockerBonus(bonus=150){
+      state.balance += bonus;
+      state.history.unshift({ts:Date.now(), text:'Locker/Offer completed', tt:bonus});
+      saveState(); renderAll();
+      alert(`Offer completed — ${bonus} TT credited.`);
+    }
+    window.grantLockerBonus = grantLockerBonus; // expose for manual testing
+
+    // Withdraw
+    document.getElementById('withdrawForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      const email = document.getElementById('payEmail').value.trim();
+      let amount = Number(document.getElementById('withdrawAmount').value||0);
+      if(!email) return alert('Enter PayPal email');
+      if(amount < WITHDRAW_MIN_TT) return alert(`Minimum withdrawal is ${WITHDRAW_MIN_TT} TT`);
+      if(amount > state.balance) return alert('Insufficient balance');
+      state.balance -= amount;
+      state.pending = state.pending || [];
+      state.pending.unshift({ts:Date.now(), email, amount, status:'Pending'});
+      state.history.unshift({ts:Date.now(), text:'Withdrawal requested', tt:-amount});
+      saveState(); renderAll();
+      alert('Withdrawal requested. We will review it (demo).');
+      this.reset(); document.getElementById('withdrawAmount').value = WITHDRAW_MIN_TT;
+    });
+
+    // Navigation (bottom nav)
+    function showTab(tab){
+      Object.keys(pages).forEach(k=> pages[k].style.display = (k===tab)?'block':'none');
+      navBtns.forEach(b=> b.classList.toggle('active', b.dataset.tab===tab));
+      // keep focus on top
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+    document.querySelectorAll('[data-tab]').forEach(btn=>{
+      btn.addEventListener('click', ()=> showTab(btn.dataset.tab));
+    });
+
+    // Locker modal open/close
+    document.getElementById('openLockerBtn').addEventListener('click', ()=> { lockerModal.style.display = 'flex'; });
+    document.getElementById('closeLocker').addEventListener('click', ()=> { lockerModal.style.display = 'none'; });
+
+    // Claim buttons on survey page
+    document.querySelectorAll('[data-claim]').forEach(b=> b.addEventListener('click', ()=> {
+      const id = b.getAttribute('data-claim');
+      claimTask(id);
+    }));
+
+    // Copy referral
+    document.getElementById('copyRef').addEventListener('click', async ()=>{
+      try{ await navigator.clipboard.writeText(document.getElementById('refInput').value); alert('Referral link copied'); }
+      catch(e){ alert('Copy failed — select and copy manually'); }
+    });
+
+    // On load: handle ref param
+    function checkReferral(){
+      const params = new URLSearchParams(location.search);
+      const ref = params.get('ref');
+      if(ref && !state.referredBy){ state.referredBy = ref; saveState(); }
+    }
+
+    // Render all
+    function renderAll(){ renderBalance(); renderTasks(); renderHistory(); renderProfile(); document.getElementById('wBal').textContent = state.balance; document.getElementById('wBalUSD').textContent = fmtUSDFromTT(state.balance); }
+    // Boot
+    checkReferral();
+    renderAll();
+    showTab('home');
+
+    // If user arrives via ?ref=someone, in production you would send this info to your backend for proper crediting on first conversion.
+    // --- CPA Grip integration instructions below ---
+    // 1) In CPA Grip dashboard: Monetization Tools -> Content Lockers -> Create a locker and get the code
+    // 2) Replace the placeholder block inside <div id="lockerArea"> with the exact <script>...</script> code provided by CPA Grip
+    // 3) Configure a server-side postback endpoint and set the global postback in CPA Grip to call your /postback?secret=... URL
+    // 4) In your backend postback handler, after validating the postback & txid, call your API to credit the user's balance.
+    //    If you cannot use server for now, you ca
